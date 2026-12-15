@@ -1,0 +1,47 @@
+name: mecagest
+services:
+  postgres:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: mecagest
+      POSTGRES_USER: mecagest_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecuta scripts/preparar.ps1}
+      MECAGEST_TEST_PASSWORD: ${MECAGEST_TEST_PASSWORD:?Ejecuta scripts/preparar.ps1}
+      TZ: America/Mexico_City
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+      - ./tests:/tests:ro
+      - ./casos:/casos:ro
+      - ./consultas:/consultas:ro
+    networks: [mecagest]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U mecagest_owner -d mecagest"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  pgadmin:
+    image: dpage/pgadmin4:9.20
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?Ejecuta scripts/preparar.ps1}
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: 'True'
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./config/servers.json:/pgadmin4/servers.json:ro
+    networks: [mecagest]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+networks:
+  mecagest:
+    driver: bridge
+volumes:
+  postgres_data:
+  pgadmin_data:

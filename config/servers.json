@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Mecagest PostgreSQL",
+      "Group": "Practica",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "mecagest",
+      "Username": "mecagest_owner",
+      "SSLMode": "prefer"
+    }
+  }
+}

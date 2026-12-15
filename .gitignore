@@ -1,4 +1,11 @@
 # Logs
+.local-validation/
+evidencias/*.txt
+evidencias/*.csv
+secrets/
+*.pem
+*.key
+
 logs
 *.log
 npm-debug.log*
